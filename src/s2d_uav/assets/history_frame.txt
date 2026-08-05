@@ -1,0 +1,4 @@
+[FRAME rank={rank}; time={time}; relevance={relevance}]
+Observation: {description}
+Grounded landmarks:
+{landmarks}

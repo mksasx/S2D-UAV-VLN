@@ -1,0 +1,1 @@
+- category={label}; box_xyxy=[{x1},{y1},{x2},{y2}]; spatial=[sin_b={sin_b},cos_b={cos_b},range_norm={range_norm},vertical_norm={vertical_norm},box_scale={box_scale}]

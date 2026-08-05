@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=70", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "s2d-uav"
+version = "0.1.0"
+description = "Semantic-to-decision PyTorch framework for long-horizon UAV vision-language navigation"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.26",
+  "Pillow>=10.0",
+  "PyYAML>=6.0",
+  "torch>=2.2",
+]
+
+[project.optional-dependencies]
+hf = [
+  "accelerate>=1.2",
+  "peft>=0.14",
+  "transformers>=4.49",
+]
+simulators = [
+  "airsim>=1.8.1",
+  "unrealcv>=1.1.6",
+]
+detector = [
+  "mmengine>=0.10,<1.0",
+  "mmdet>=3.0,<4.0",
+]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.9",
+]
+
+[project.scripts]
+s2d-uav = "s2d_uav.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"s2d_uav.assets" = ["*.txt"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

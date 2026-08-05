@@ -1,0 +1,79 @@
+seed: 7
+data:
+  root: .
+  train_manifest: data/toy/train.jsonl
+  val_manifest: data/toy/val.jsonl
+  image_size: [32, 32]
+  depth_scale: 1.0
+  max_instruction_tokens: 32
+  max_proposals: 8
+  proposal_dim: 32
+  num_workers: 0
+  actions: [FORWARD, BACKWARD, LEFT, RIGHT, UP, DOWN, STOP]
+model:
+  hidden_dim: 64
+  text_vocab_size: 4096
+  text_layers: 1
+  text_heads: 4
+  vision_channels: [16, 32, 64]
+  graph_layers: 2
+  graph_merge_radius: 1.5
+  graph_edge_radius: 3.0
+  history_size: 14
+  keyframes: 2
+  loc_window: 4
+  use_semantic_spatial: true
+  history_aggregation: dta
+  use_sparse_grounding: true
+  sparse_grounding_backend: cached
+  use_loc: true
+  decoder_backend: lightweight
+  decoder_layers: 2
+  decoder_heads: 4
+  decoder_dropout: 0.1
+prompts:
+  directory: ""
+  navigation_max_tokens: 192
+reward:
+  gamma: 0.99
+  progress_weight: 1.0
+  semantic_weight: 0.35
+  revisit_weight: 0.15
+  deviation_weight: 0.25
+  goal_weight: 2.0
+  success_radius: 2.0
+  deviation_margin: 0.5
+  revisit_window: 8
+  revisit_decay: 0.5
+  revisit_radius: 1.5
+  revisit_height: 0.5
+  revisit_visual_threshold: 0.6
+training:
+  bc_epochs: 1
+  grpo_epochs: 1
+  batch_size: 2
+  grpo_group_size: 4
+  max_rollout_steps: 24
+  fusion_lr: 0.0005
+  lora_lr: 0.0001
+  grpo_lr: 0.0001
+  weight_decay: 0.01
+  warmup_ratio: 0.05
+  grad_clip: 1.0
+  clip_ratio: 0.2
+  kl_beta: 0.02
+  updates_per_rollout: 1
+evaluation:
+  protocol: generic
+  max_steps: 24
+  success_radius: 2.0
+  split: val
+  simulator:
+    backend: toy
+runtime:
+  device: auto
+  precision: fp32
+  output_dir: runs/smoke
+  log_every: 1
+  save_every: 1
+  deterministic: true

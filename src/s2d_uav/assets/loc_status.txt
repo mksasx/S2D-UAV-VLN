@@ -1,0 +1,1 @@
+[LOC] active={active}; selected_frontier={frontier}. This is an audit rendering; the decoder receives the topology-derived LOC embedding defined by the paper.

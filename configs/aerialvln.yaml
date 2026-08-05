@@ -1,0 +1,105 @@
+seed: 42
+data:
+  root: /datasets/AerialVLN
+  train_manifest: manifests/train.jsonl
+  val_manifest: manifests/val_unseen.jsonl
+  image_size: [224, 224]
+  depth_scale: 1.0
+  max_instruction_tokens: 256
+  max_proposals: 20
+  proposal_dim: 256
+  num_workers: 8
+  # Official AirVLN AirsimActions integer order (commit 1c2fb6f).
+  actions: [STOP, MOVE_FORWARD, TURN_LEFT, TURN_RIGHT, GO_UP, GO_DOWN, MOVE_LEFT, MOVE_RIGHT]
+model:
+  hidden_dim: 768
+  text_vocab_size: 32768
+  text_layers: 4
+  text_heads: 12
+  vision_channels: [64, 128, 256]
+  sensor_range: 200.0
+  graph_layers: 2
+  graph_merge_radius: 4.0
+  graph_edge_radius: 12.0
+  history_size: 14
+  keyframes: 2
+  loc_window: 4
+  loc_epsilon: 0.000001
+  use_semantic_spatial: true
+  landmark_backend: oriented_rcnn
+  # Reproduce Swin-Tiny+xView following FELA; this is not an official FELA checkpoint.
+  oriented_rcnn_config: configs/mmrotate/oriented_rcnn_swin_tiny_fpn_1x_xview_le90.py
+  oriented_rcnn_checkpoint: /checkpoints/oriented_rcnn_swin_tiny_xview.pth
+  oriented_rcnn_score_threshold: 0.35
+  oriented_rcnn_device: auto
+  oriented_rcnn_bgr_input: true
+  history_aggregation: dta
+  use_sparse_grounding: true
+  sparse_grounding_backend: grounding_dino
+  grounding_dino_name: IDEA-Research/grounding-dino-base
+  grounding_box_threshold: 0.35
+  grounding_text_threshold: 0.25
+  use_loc: true
+  decoder_backend: qwen2_5_vl
+  decoder_name: Qwen/Qwen2.5-VL-7B-Instruct
+  decoder_layers: 4
+  decoder_heads: 12
+  decoder_dropout: 0.1
+  lora_rank: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  # These compact state encoders are optimized because no identified pretrained
+  # checkpoint was present in the paper workspace; detector/CLIP/Qwen base weights stay frozen.
+  freeze_vision: false
+  freeze_text: false
+prompts:
+  directory: ""
+  navigation_max_tokens: 192
+reward:
+  gamma: 0.99
+  progress_weight: 1.0
+  semantic_weight: 0.35
+  revisit_weight: 0.15
+  deviation_weight: 0.25
+  goal_weight: 2.0
+  success_radius: 20.0
+  deviation_margin: 1.0
+  revisit_window: 8
+  revisit_decay: 0.5
+  revisit_radius: 4.0
+  revisit_height: 0.5
+  revisit_visual_threshold: 0.6
+training:
+  bc_epochs: 10
+  grpo_epochs: 3
+  batch_size: 32
+  grpo_group_size: 8
+  max_rollout_steps: 64
+  fusion_lr: 0.0001
+  lora_lr: 0.00002
+  grpo_lr: 0.000005
+  weight_decay: 0.01
+  warmup_ratio: 0.05
+  grad_clip: 1.0
+  clip_ratio: 0.2
+  kl_beta: 0.02
+  updates_per_rollout: 1
+evaluation:
+  protocol: aerialvln
+  max_steps: 500
+  success_radius: 20.0
+  split: val_unseen
+  simulator:
+    backend: aerialvln_sidecar
+    host: 127.0.0.1
+    port: 39001
+    authkey: s2d-aerialvln
+    rgb_order: rgb
+    camera_hfov_deg: 90.0
+runtime:
+  device: auto
+  precision: bf16
+  output_dir: runs/aerialvln
+  log_every: 20
+  save_every: 1
+  deterministic: true

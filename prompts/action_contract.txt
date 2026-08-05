@@ -1,0 +1,5 @@
+[ACTION CONTRACT]
+Benchmark protocol: {protocol}
+Action classes in classifier index order: {actions}
+Reachability: select only a class allowed by the current action mask; never invent an action or frontier.
+Termination: {termination_rule}
